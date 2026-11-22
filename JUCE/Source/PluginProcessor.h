@@ -154,13 +154,12 @@ private:
                 lfoPhase -= 2.0f * static_cast<float>(juce::MathConstants<double>::pi);
 
             float lfo = (std::sin(lfoPhase) + 1.0f) * 0.5f;
-            float minDelay = 0.0005f * static_cast<float>(currentSampleRate);
-            float maxDelay = 0.0050f * static_cast<float>(currentSampleRate);
+            float minDelay = 0.0015f * static_cast<float>(currentSampleRate);
+            float maxDelay = 0.0035f * static_cast<float>(currentSampleRate);
             float delaySamples = minDelay + lfo * (maxDelay - minDelay);
 
-            // Scrittura sicura
+            // Individua la posizione di scrittura
             size_t wIdx = writePos % bufSize;
-            buffer[wIdx] = input;
 
             // Lettura fluttuante
             float readPos = static_cast<float>(writePos) - delaySamples;
@@ -184,19 +183,23 @@ private:
 
             // Accesso sicuro al std::vector
             float delayedSample = buffer[readIdx] * (1.0f - frac) + buffer[nextIdx] * frac;
+            // Feedback: reinserisce parte del segnale ritardato nel buffer
+            buffer[wIdx] = input + delayedSample * feedback;
 
             writePos = (writePos + 1) % intBufSize;
 
             if (depth < 0.001f)
                 return input;
 
-            return input + delayedSample * depth * 0.7f;
+            return (input + delayedSample * depth * 0.5f)
+                / (1.0f + depth * 0.5f);
         }
 
         double currentSampleRate = 44100.0;
         std::vector<float> buffer;
         size_t writePos = 0;
         float lfoPhase = 0.0f;
+        float feedback = 0.35f;
     };
 
 
