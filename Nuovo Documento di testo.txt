@@ -1,4 +1,0 @@
-cd C:\Users\anton\Desktop\vr\handsynthC++\1046Hz_project-main\python
-conda activate cmls
-python main.py
-
